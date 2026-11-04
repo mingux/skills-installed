@@ -1,5 +1,5 @@
 {
-  "updated": "2026-10-18",
+  "updated": "2026-11-04",
   "skills": [
     {
       "id": "agent-reach",
@@ -1239,6 +1239,44 @@
       "idleTokens": 95,
       "slash": "/scraper-run",
       "manual": false
+    },
+    {
+      "id": "football-docs",
+      "name": "football-docs",
+      "invoke": "Ask Claude about football data providers (it calls the football-docs MCP tools)",
+      "kind": "MCP server",
+      "scope": "Every project",
+      "group": "General",
+      "status": "Installed",
+      "source": {
+        "repo": "withqwerty/football-docs",
+        "ref": "5027a09 · football-docs@0.17.7",
+        "license": "MIT"
+      },
+      "installed": "2026-11-04",
+      "summary": "Searchable, sourced docs for 31 football data providers and libraries (StatsBomb, Opta, Wyscout, SportMonks, SkillCorner, kloppy, mplsoccer, socceraction and more): event types, qualifier IDs, coordinate systems, endpoints, cross-provider comparisons, metric cards (xG, xT, PPDA, VAEP) and cross-provider ID resolution via Reep. Local SQLite index, no API key.",
+      "spend": {
+        "tier": "low",
+        "idle": "0 skill tokens; MCP tool list ~17 tools (~2-3k tokens), deferred by Claude Code until needed.",
+        "perUse": "~1-4k tokens per search_docs/get_provider_docs result; papers and web sources can be larger."
+      },
+      "bestFor": [
+        "Writing code against StatsBomb/Opta/Wyscout/SportMonks data without guessing IDs or coordinates",
+        "Comparing how providers model the same event",
+        "Metric definitions and reference implementations",
+        "Mapping player/team/match IDs across providers"
+      ],
+      "avoid": [
+        "Live scores or current-season stats (it is docs, not data)",
+        "Facts it marks as unverified without checking the cited source"
+      ],
+      "howTo": [
+        "Needs Node 22.13+; setup.ps1 registers the 'football-docs' MCP server pinned to 0.17.7",
+        "Check it's connected: claude mcp list",
+        "\"Using football-docs, how does Opta encode a headed shot?\""
+      ],
+      "notes": "Network: once a day it reads a signed manifest from the repo's GitHub data-latest release and may download a newer docs index (max 64 MB, hash-checked). Paper, web-source and Reep tools fetch on demand. request_update only writes a local queue. Restart sessions after bumping the pin.",
+      "idleTokens": 0
     }
   ]
 }

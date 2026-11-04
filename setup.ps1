@@ -4,15 +4,15 @@
 #   2. Moves what is already there into this folder (name clashes go to _conflicts\)
 #   3. Replaces both folders with junctions pointing here, so anything installed
 #      into ~/.claude/skills or ~/.claude/agents from now on lands in this folder
-#   4. Registers the REA MCP server (user scope) and clones OpenMontage into workspaces\
+#   4. Registers the REA and football-docs MCP servers (user scope) and clones OpenMontage into workspaces\
 #   5. Adds the "install skills here" rule to %USERPROFILE%\.claude\CLAUDE.md
 #
 # Usage (close Claude Code first):
 #   cd "C:\Dev\Skills Installed"
 #   .\setup.ps1 -DryRun        # show what would happen
 #   .\setup.ps1                # do it
-#   .\setup.ps1 -SkipRea -SkipOpenMontage
-param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipOpenMontage)
+#   .\setup.ps1 -SkipRea -SkipFootballDocs -SkipOpenMontage
+param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipFootballDocs, [switch]$SkipOpenMontage)
 
 $ErrorActionPreference = "Stop"
 $Root   = $PSScriptRoot
@@ -89,6 +89,21 @@ if (-not $SkipRea) {
         if ($found) { Say "  already registered" "Green" }
         else { Act "claude mcp add --scope user rea -- cmd /c npx -y rea-agents@6.5.0 mcp" {
             if ((Native "claude" @("mcp","add","--scope","user","rea","--","cmd","/c","npx","-y","rea-agents@6.5.0","mcp")) -ne 0) { Say "  registration failed - see the message above" "Red" } } }
+    }
+}
+
+# football-docs MCP server (user scope): football data provider docs. Needs Node 22.13+.
+if (-not $SkipFootballDocs) {
+    Say "`n== football-docs MCP server" "Cyan"
+    if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Say "  'claude' not on PATH - skipped. Run later: claude mcp add --scope user football-docs -- cmd /c npx -y football-docs@0.17.7" "Yellow" }
+    elseif (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Say "  Node.js/npx not found - install Node 22.13+, then rerun with -SkipRea -SkipOpenMontage" "Yellow" }
+    else {
+        $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+        & claude mcp get football-docs *> $null; $found = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = $old
+        if ($found) { Say "  already registered" "Green" }
+        else { Act "claude mcp add --scope user football-docs -- cmd /c npx -y football-docs@0.17.7" {
+            if ((Native "claude" @("mcp","add","--scope","user","football-docs","--","cmd","/c","npx","-y","football-docs@0.17.7")) -ne 0) { Say "  registration failed - see the message above" "Red" } } }
     }
 }
 
