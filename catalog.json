@@ -1430,6 +1430,44 @@
       "notes": "Lives at skills/gstack (1.5 GB with deps; gitignored with the 12 skill folders its setup copies beside it). Hooks in ~/.claude/settings.json: PreToolUse destructive-command guard on Bash|PowerShell (blocks e.g. force-push to main) and a Stop timeline hook; plan-tune hooks declined. Network: update check against GitHub at every skill start; telemetry off unless you opt in when asked. Needs Bun + Git Bash. Installed via setup's Windows copy mode (no symlinks).",
       "slash": "/review, /gstack-ship, /qa, /office-hours",
       "manual": false
+    },
+    {
+      "id": "youtube-agent",
+      "name": "YouTube agent (yt-*)",
+      "invoke": "/youtube-agent:yt-script <idea>",
+      "kind": "Plugin (11 skills + 6 Python tools)",
+      "scope": "Every project",
+      "group": "Content",
+      "status": "Installed",
+      "source": {
+        "repo": "Jakeschincariol/youtube-agent-skill",
+        "ref": "a2feb21 · v1.0.0",
+        "license": "MIT"
+      },
+      "installed": "2026-12-10",
+      "summary": "Eleven YouTube creator skills: yt-script (hooks off 21 formulas, scored), yt-package (title + thumbnail linted as one pairing), yt-edit (edit decision list from a transcript), yt-retention (reads a Studio retention CSV), yt-shorts, yt-chapters, yt-seo, yt-comment, yt-plan, yt-audit and yt-viral (ranks a niche by outlier multiple). Writes only; nothing publishes.",
+      "idleTokens": 700,
+      "spend": {
+        "tier": "low",
+        "idle": "~700 tokens per session (11 skill descriptions).",
+        "perUse": "One SKILL.md ~0.4k tokens plus a local script's output."
+      },
+      "bestFor": [
+        "\"Write a script for my next video about X\" (yt-script)",
+        "\"Title ideas for this video\" (yt-package)",
+        "\"Cut the dead air\" with an .srt (yt-edit)",
+        "\"Why do people stop watching\" with a retention CSV (yt-retention)"
+      ],
+      "avoid": [
+        "Downloading or watching a video: that is the watch plugin; feed its transcript to yt-edit, yt-shorts or yt-chapters"
+      ],
+      "howTo": [
+        "Once: copy templates/voice.md to ~/.claude/youtube/voice.md and fill it in (every skill reads it)",
+        "Scripts are called as python3, which is the Microsoft Store stub here: use python"
+      ],
+      "notes": "Reviewed: Markdown plus six stdlib-only Python scripts that read local files and print; no network, no hooks, no install scripts. yt-viral suggests yt-dlp for collecting data. Third-party marketplace: update with claude plugin update youtube-agent@youtube-agent-skill. setup.ps1 reinstalls it.",
+      "slash": "/youtube-agent:yt-script",
+      "manual": false
     }
   ]
 }

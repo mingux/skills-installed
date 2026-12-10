@@ -130,11 +130,11 @@ if (-not $SkipPlugins) {
     Say "`n== Plugin skill packs" "Cyan"
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Say "  'claude' not on PATH - skipped" "Yellow" }
     else {
-        $markets = @(@{ Name = "cursor-plugins"; Repo = "cursor/plugins" })
+        $markets = @(@{ Name = "cursor-plugins"; Repo = "cursor/plugins" }, @{ Name = "youtube-agent-skill"; Repo = "Jakeschincariol/youtube-agent-skill" })
         foreach ($m in $markets) {
             Act "claude plugin marketplace add $($m.Repo)" { [void](Native "claude" @("plugin","marketplace","add",$m.Repo)) }
         }
-        foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins")) {
+        foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins", "youtube-agent@youtube-agent-skill")) {
             Act "claude plugin install $p" { if ((Native "claude" @("plugin","install",$p)) -ne 0) { Say "  install of $p failed" "Red" } }
         }
     }
