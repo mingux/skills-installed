@@ -1506,6 +1506,42 @@
       "notes": "Reviewed. Adds a local-only Stop hook (capture_brief_hook.py) that archives finished briefs; silent otherwise, disable with LAST30DAYS_AUTO_CAPTURE=off. Browser-cookie reads (Firefox/Chrome/Edge etc.) are consent-gated. No telemetry found. The hook calls python3, so setup.ps1 adds a ~/.local/bin/python3 shim over the Microsoft Store stub. Third-party marketplace: update with claude plugin update last30days@last30days-skill.",
       "slash": "/last30days",
       "manual": false
+    },
+    {
+      "id": "agent-builder",
+      "name": "Agent builder (YouTube channel to skill)",
+      "invoke": "Ask: \"build me an agent for X\" (Claude offers it first)",
+      "kind": "Skill",
+      "scope": "Every project",
+      "group": "Agents",
+      "status": "Installed",
+      "source": {
+        "repo": "local (owner's prompt)",
+        "ref": "—",
+        "license": "—"
+      },
+      "installed": "2026-12-10",
+      "summary": "The owner's agent-building package: turns a YouTube channel's teaching into a sourced rules list and a step-by-step skill with a self-check loop, tests it on a real business task, then installs it. Uses last30days to check the rules against recent practice and youtube-agent / watch for the videos.",
+      "idleTokens": 60,
+      "spend": {
+        "tier": "high",
+        "idle": "~60 tokens per session (one description) plus one CLAUDE.md routing line.",
+        "perUse": "Pulls and transcribes every long video of a channel: many watch/yt-dlp runs and a large transcript load; last30days run on top."
+      },
+      "bestFor": [
+        "\"Create an agent that does X like <channel> teaches\"",
+        "Turning a teacher's method into a repeatable playbook"
+      ],
+      "avoid": [
+        "Small skills with no channel to learn from: write them directly"
+      ],
+      "howTo": [
+        "~/.claude/CLAUDE.md tells Claude to ask before using it whenever you ask to build an agent or skill",
+        "Have the channel link and one real business task ready"
+      ],
+      "notes": "Depends on the last30days, youtube-agent and watch plugins.",
+      "slash": "",
+      "manual": false
     }
   ]
 }
