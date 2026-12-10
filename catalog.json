@@ -1463,7 +1463,7 @@
       ],
       "howTo": [
         "Once: copy templates/voice.md to ~/.claude/youtube/voice.md and fill it in (every skill reads it)",
-        "Scripts are called as python3, which is the Microsoft Store stub here: use python"
+        "Scripts call python3; setup.ps1's ~/.local/bin/python3 shim makes that the real interpreter, not the Microsoft Store stub"
       ],
       "notes": "Reviewed: Markdown plus six stdlib-only Python scripts that read local files and print; no network, no hooks, no install scripts. yt-viral suggests yt-dlp for collecting data. Third-party marketplace: update with claude plugin update youtube-agent@youtube-agent-skill. setup.ps1 reinstalls it.",
       "slash": "/youtube-agent:yt-script",
