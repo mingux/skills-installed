@@ -5,3 +5,18 @@ workspaces/*/
 !workspaces/README.md
 __pycache__/
 *.pyc
+
+# gstack: cloned + built by setup.ps1 (1.5 GB); its setup copies Core-10 skills beside it
+skills/gstack/
+skills/_gstack-command/
+skills/autoplan/
+skills/careful/
+skills/freeze/
+skills/gstack-ship/
+skills/gstack-upgrade/
+skills/office-hours/
+skills/plan-ceo-review/
+skills/plan-eng-review/
+skills/qa/
+skills/review/
+skills/unfreeze/

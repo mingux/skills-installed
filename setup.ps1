@@ -6,14 +6,16 @@
 #      into ~/.claude/skills or ~/.claude/agents from now on lands in this folder
 #   4. Registers the REA and football-docs MCP servers (user scope), clones OpenMontage into workspaces\
 #      and installs the plugin-packaged skill packs (mattpocock-skills, pstack)
+#   5b. Clones gstack (pinned) into skills\gstack and runs its setup (needs Bun + Git Bash;
+#      adds two hooks to settings.json: destructive-command guard and timeline Stop hook)
 #   5. Adds the "install skills here" rule to %USERPROFILE%\.claude\CLAUDE.md
 #
 # Usage (close Claude Code first):
 #   cd "C:\Dev\Skills Installed"
 #   .\setup.ps1 -DryRun        # show what would happen
 #   .\setup.ps1                # do it
-#   .\setup.ps1 -SkipRea -SkipFootballDocs -SkipOpenMontage -SkipPlugins
-param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipFootballDocs, [switch]$SkipOpenMontage, [switch]$SkipPlugins)
+#   .\setup.ps1 -SkipRea -SkipFootballDocs -SkipOpenMontage -SkipPlugins -SkipGstack
+param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipFootballDocs, [switch]$SkipOpenMontage, [switch]$SkipPlugins, [switch]$SkipGstack)
 
 $ErrorActionPreference = "Stop"
 $Root   = $PSScriptRoot
@@ -134,6 +136,29 @@ if (-not $SkipPlugins) {
         }
         foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins")) {
             Act "claude plugin install $p" { if ((Native "claude" @("plugin","install",$p)) -ne 0) { Say "  install of $p failed" "Red" } }
+        }
+    }
+}
+
+# gstack (garrytan/gstack), pinned to the reviewed commit. Its setup must run from
+# ~/.claude/skills/gstack: it copies its Core-10 skills into the folder beside it.
+# All of it is gitignored. Opted out of plan-tune hooks; telemetry stays off unless you opt in.
+if (-not $SkipGstack) {
+    Say "`n== gstack" "Cyan"
+    $gs = Join-Path $Root "skills\gstack"
+    if (-not (Get-Command bun -ErrorAction SilentlyContinue)) { Say "  Bun not found - run: winget install --id Oven-sh.Bun -e, open a new window, rerun" "Yellow" }
+    elseif (-not (Get-Command git -ErrorAction SilentlyContinue)) { Say "  git not found - skipped" "Yellow" }
+    else {
+        if (-not (Test-Path $gs)) {
+            Act "git clone gstack (pinned beea6d4) into skills\gstack" {
+                if ((Native "git" @("clone","https://github.com/garrytan/gstack.git",$gs)) -ne 0) { Say "  clone failed" "Red"; return }
+                [void](Native "git" @("-C",$gs,"checkout","-q","beea6d4"))
+            }
+        } else { Say "  already cloned" "Green" }
+        Act "run gstack setup (--no-plan-tune-hooks)" {
+            Push-Location (Join-Path $Claude "skills\gstack")
+            try { if ((Native "powershell" @("-NoProfile","-ExecutionPolicy","Bypass","-File",".\setup.ps1","--no-plan-tune-hooks")) -ne 0) { Say "  gstack setup failed - rerun it from ~/.claude/skills/gstack" "Red" } }
+            finally { Pop-Location }
         }
     }
 }

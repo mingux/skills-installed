@@ -1390,6 +1390,46 @@
       "notes": "Cataloged 2026-12-10 when the owner asked for 'github.com/karpathy'; already enabled as andrej-karpathy-skills@karpathy-skills.",
       "slash": "/andrej-karpathy-skills:karpathy-guidelines",
       "manual": false
+    },
+    {
+      "id": "gstack",
+      "name": "gstack",
+      "invoke": "Triggers by itself on 'review my changes', 'ship it', 'qa test this', 'is this worth building'; or /review, /gstack-ship, /qa, /office-hours",
+      "kind": "Skill pack (Core-10 + router + upgrade) + 2 hooks",
+      "scope": "Every project",
+      "group": "Engineering",
+      "status": "Installed · run setup.ps1 on the laptop",
+      "source": {
+        "repo": "garrytan/gstack",
+        "ref": "beea6d4 · v1.110.1.0",
+        "license": "MIT"
+      },
+      "installed": "2026-12-10",
+      "summary": "Garry Tan's sprint workflow: office-hours (pressure-test an idea, write a design doc), autoplan / plan-ceo-review / plan-eng-review (plan reviews), review (pre-land diff review that fixes obvious bugs), qa (test site/API/CLI, fix, add regression tests), gstack-ship (tests + review panel + PR), careful/freeze/unfreeze (safety rails), plus a router and gstack-upgrade. Opt-in packs (design, browser, etc.) not installed.",
+      "idleTokens": 2300,
+      "spend": {
+        "tier": "high",
+        "idle": "~2.3k tokens per session (12 skill frontmatters).",
+        "perUse": "~1-6k tokens per skill (most ~2.5k) plus its gstack tool output; ship/review can spawn a second-model reviewer if Codex CLI is logged in."
+      },
+      "bestFor": [
+        "\"Review my changes before I merge\" (review)",
+        "\"Ship it / open the PR\" (gstack-ship)",
+        "\"QA test the signup flow\" (qa)",
+        "\"Is this worth building?\" (office-hours)"
+      ],
+      "avoid": [
+        "Running gstack review and the built-in /code-review or mattpocock code-review on the same diff",
+        "Letting gstack-ship push to main without reading what it will do"
+      ],
+      "howTo": [
+        "Laptop: winget install --id Oven-sh.Bun -e, then setup.ps1 (clones + builds)",
+        "More skills: ~/.claude/skills/gstack/setup --pack design (or --pack full)",
+        "/gstack-upgrade to update (then update the pin here)"
+      ],
+      "notes": "Lives at skills/gstack (1.5 GB with deps; gitignored with the 12 skill folders its setup copies beside it). Hooks in ~/.claude/settings.json: PreToolUse destructive-command guard on Bash|PowerShell (blocks e.g. force-push to main) and a Stop timeline hook; plan-tune hooks declined. Network: update check against GitHub at every skill start; telemetry off unless you opt in when asked. Needs Bun + Git Bash. Installed via setup's Windows copy mode (no symlinks).",
+      "slash": "/review, /gstack-ship, /qa, /office-hours",
+      "manual": false
     }
   ]
 }
