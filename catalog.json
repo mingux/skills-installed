@@ -1468,6 +1468,44 @@
       "notes": "Reviewed: Markdown plus six stdlib-only Python scripts that read local files and print; no network, no hooks, no install scripts. yt-viral suggests yt-dlp for collecting data. Third-party marketplace: update with claude plugin update youtube-agent@youtube-agent-skill. setup.ps1 reinstalls it.",
       "slash": "/youtube-agent:yt-script",
       "manual": false
+    },
+    {
+      "id": "last30days",
+      "name": "last30days",
+      "invoke": "/last30days <topic>",
+      "kind": "Plugin (1 skill + Stop hook)",
+      "scope": "Every project",
+      "group": "General",
+      "status": "Installed",
+      "source": {
+        "repo": "mvanhorn/last30days-skill",
+        "ref": "25debda4 · v4.10.0",
+        "license": "MIT"
+      },
+      "installed": "2026-12-10",
+      "summary": "Researches what happened on a topic in the last 30 days across Reddit, X, YouTube, TikTok, Instagram, Hacker News, Polymarket, GitHub and more, ranked by engagement (upvotes, likes, money on Polymarket), then writes a brief. Python engine (needs 3.12+). Works keyless on the free sources; API keys (ScrapeCreators, X, xAI, Brave, ...) in ~/.config/last30days/.env unlock more.",
+      "idleTokens": 40,
+      "spend": {
+        "tier": "medium",
+        "idle": "~40 tokens per session (one short description).",
+        "perUse": "SKILL.md ~6k tokens plus reference files and the engine's brief; network calls to many public APIs; paid APIs only if you add keys."
+      },
+      "bestFor": [
+        "\"/last30days AI video tools\"",
+        "\"What are people saying about X this month\" across several platforms",
+        "Competitor or launch sentiment over a recent window"
+      ],
+      "avoid": [
+        "One named platform (\"what does Reddit say\"): agent-reach",
+        "Reading a single URL: WebFetch"
+      ],
+      "howTo": [
+        "First run starts a setup wizard; it asks before reading any browser cookies (X / Reddit session). Saying no keeps it on cookie-free sources.",
+        "Briefs are saved to ~/Documents/Last30Days (LAST30DAYS_MEMORY_DIR)."
+      ],
+      "notes": "Reviewed. Adds a local-only Stop hook (capture_brief_hook.py) that archives finished briefs; silent otherwise, disable with LAST30DAYS_AUTO_CAPTURE=off. Browser-cookie reads (Firefox/Chrome/Edge etc.) are consent-gated. No telemetry found. The hook calls python3, so setup.ps1 adds a ~/.local/bin/python3 shim over the Microsoft Store stub. Third-party marketplace: update with claude plugin update last30days@last30days-skill.",
+      "slash": "/last30days",
+      "manual": false
     }
   ]
 }

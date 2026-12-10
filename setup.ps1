@@ -124,17 +124,32 @@ if (-not $SkipOpenMontage) {
     }
 }
 
+# python3 shim: on Windows, python3 on PATH is the Microsoft Store stub. Plugin hooks and
+# skills (last30days Stop hook, youtube-agent scripts) call python3 from Git Bash, so put a
+# sh shim in ~/.local/bin (ahead of WindowsApps on PATH) that runs the real interpreter.
+$realPy3 = Join-Path $env:LOCALAPPDATA "Python\bin\python3.exe"
+if (-not (Test-Path $realPy3)) { $realPy3 = (Get-Command python -ErrorAction SilentlyContinue).Source }
+$shim = Join-Path $HOME ".local\bin\python3"
+if ($realPy3 -and -not (Test-Path $shim)) {
+    $unix = "/" + ($realPy3 -replace "^([A-Za-z]):", '$1').Replace("\", "/")
+    $unix = $unix.Substring(0,2).ToLower() + $unix.Substring(2)
+    Act "python3 shim -> $realPy3" {
+        New-Item -ItemType Directory -Force (Split-Path $shim) | Out-Null
+        [IO.File]::WriteAllText($shim, "#!/bin/sh`nexec `"$unix`" `"`$@`"`n")
+    }
+}
+
 # Plugin-packaged skill packs (user scope). They live in Claude Code's plugin cache,
 # not in this repo; catalog.json records the reviewed commit of each.
 if (-not $SkipPlugins) {
     Say "`n== Plugin skill packs" "Cyan"
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Say "  'claude' not on PATH - skipped" "Yellow" }
     else {
-        $markets = @(@{ Name = "cursor-plugins"; Repo = "cursor/plugins" }, @{ Name = "youtube-agent-skill"; Repo = "Jakeschincariol/youtube-agent-skill" })
+        $markets = @(@{ Name = "cursor-plugins"; Repo = "cursor/plugins" }, @{ Name = "youtube-agent-skill"; Repo = "Jakeschincariol/youtube-agent-skill" }, @{ Name = "last30days-skill"; Repo = "mvanhorn/last30days-skill" })
         foreach ($m in $markets) {
             Act "claude plugin marketplace add $($m.Repo)" { [void](Native "claude" @("plugin","marketplace","add",$m.Repo)) }
         }
-        foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins", "youtube-agent@youtube-agent-skill")) {
+        foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins", "youtube-agent@youtube-agent-skill", "last30days@last30days-skill")) {
             Act "claude plugin install $p" { if ((Native "claude" @("plugin","install",$p)) -ne 0) { Say "  install of $p failed" "Red" } }
         }
     }
