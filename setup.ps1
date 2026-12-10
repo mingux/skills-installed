@@ -4,15 +4,16 @@
 #   2. Moves what is already there into this folder (name clashes go to _conflicts\)
 #   3. Replaces both folders with junctions pointing here, so anything installed
 #      into ~/.claude/skills or ~/.claude/agents from now on lands in this folder
-#   4. Registers the REA and football-docs MCP servers (user scope) and clones OpenMontage into workspaces\
+#   4. Registers the REA and football-docs MCP servers (user scope), clones OpenMontage into workspaces\
+#      and installs the plugin-packaged skill packs (mattpocock-skills, pstack)
 #   5. Adds the "install skills here" rule to %USERPROFILE%\.claude\CLAUDE.md
 #
 # Usage (close Claude Code first):
 #   cd "C:\Dev\Skills Installed"
 #   .\setup.ps1 -DryRun        # show what would happen
 #   .\setup.ps1                # do it
-#   .\setup.ps1 -SkipRea -SkipFootballDocs -SkipOpenMontage
-param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipFootballDocs, [switch]$SkipOpenMontage)
+#   .\setup.ps1 -SkipRea -SkipFootballDocs -SkipOpenMontage -SkipPlugins
+param([switch]$DryRun, [switch]$SkipRea, [switch]$SkipFootballDocs, [switch]$SkipOpenMontage, [switch]$SkipPlugins)
 
 $ErrorActionPreference = "Stop"
 $Root   = $PSScriptRoot
@@ -117,6 +118,22 @@ if (-not $SkipOpenMontage) {
         Act "git clone OpenMontage (pinned c806645) into workspaces\OpenMontage" {
             if ((Native "git" @("clone","https://github.com/calesthio/OpenMontage",$om)) -ne 0) { Say "  clone failed" "Red"; return }
             [void](Native "git" @("-C",$om,"checkout","-q","c806645"))
+        }
+    }
+}
+
+# Plugin-packaged skill packs (user scope). They live in Claude Code's plugin cache,
+# not in this repo; catalog.json records the reviewed commit of each.
+if (-not $SkipPlugins) {
+    Say "`n== Plugin skill packs" "Cyan"
+    if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { Say "  'claude' not on PATH - skipped" "Yellow" }
+    else {
+        $markets = @(@{ Name = "cursor-plugins"; Repo = "cursor/plugins" })
+        foreach ($m in $markets) {
+            Act "claude plugin marketplace add $($m.Repo)" { [void](Native "claude" @("plugin","marketplace","add",$m.Repo)) }
+        }
+        foreach ($p in @("mattpocock-skills@claude-plugins-official", "pstack@cursor-plugins")) {
+            Act "claude plugin install $p" { if ((Native "claude" @("plugin","install",$p)) -ne 0) { Say "  install of $p failed" "Red" } }
         }
     }
 }

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-04",
+  "updated": "2026-12-10",
   "skills": [
     {
       "id": "agent-reach",
@@ -1277,6 +1277,119 @@
       ],
       "notes": "Network: once a day it reads a signed manifest from the repo's GitHub data-latest release and may download a newer docs index (max 64 MB, hash-checked). Paper, web-source and Reep tools fetch on demand. request_update only writes a local queue. Restart sessions after bumping the pin.",
       "idleTokens": 0
+    },
+    {
+      "id": "mattpocock-skills",
+      "name": "Matt Pocock's skills",
+      "invoke": "Triggers by itself on test-first work, hard bugs, PR bodies, grilling a plan; or type /mattpocock-skills:grill-me, /mattpocock-skills:to-spec ...",
+      "kind": "Plugin (25 skills)",
+      "scope": "Every project",
+      "group": "Engineering",
+      "status": "Installed",
+      "source": {
+        "repo": "mattpocock/skills (via claude-plugins-official marketplace)",
+        "ref": "c55ee46 · v1.2.3 (marketplace pin; reviewed against de544d8)",
+        "license": "MIT"
+      },
+      "installed": "2026-12-10",
+      "summary": "Small, composable engineering skills: tdd (red-green-refactor), diagnosing-bugs (diagnosis loop), code-review (standards + spec axes), pr (PR bodies), grilling (stress-test a plan), prototype, research, domain-modeling/codebase-design (deep modules, ADRs, glossary), writing-for-agents, resolving-merge-conflicts, wizard. 14 more are slash-only (grill-me, to-spec, to-tickets, implement, triage, handoff, teach, wait-what ...).",
+      "idleTokens": 610,
+      "spend": {
+        "tier": "low",
+        "idle": "~610 tokens per session (11 model-invocable descriptions; the 14 slash-only skills cost nothing idle).",
+        "perUse": "~0.3-3k tokens per skill (median ~900)."
+      },
+      "bestFor": [
+        "\"Let's build this test-first\" (tdd)",
+        "\"Diagnose why X is slow / throwing\" (diagnosing-bugs)",
+        "\"Write the PR body\" (pr)",
+        "\"Grill me on this plan\" (grilling)",
+        "Editing CLAUDE.md or a SKILL.md (writing-for-agents)"
+      ],
+      "avoid": [
+        "Expecting to-spec/to-tickets/triage to fire alone: they are slash-only",
+        "Running both its tdd and superpowers:test-driven-development on one task: pick one"
+      ],
+      "howTo": [
+        "Type /mattpocock-skills:setup-matt-pocock-skills once per repo before to-spec/to-tickets/triage",
+        "/mattpocock-skills:grill-me <plan>"
+      ],
+      "notes": "Markdown only: no hooks. The plugin installer ran npm install for its changesets devDependencies (no install scripts). Overlaps superpowers (tdd, debugging, writing-skills) and the built-in /code-review. setup.ps1 reinstalls it.",
+      "slash": "/mattpocock-skills:<name>",
+      "manual": false
+    },
+    {
+      "id": "pstack",
+      "name": "pstack (poteto-mode)",
+      "invoke": "/pstack:poteto-mode <task>",
+      "kind": "Plugin (60 skills + 2 agents)",
+      "scope": "Every project",
+      "group": "Engineering",
+      "status": "Installed · slash-only",
+      "source": {
+        "repo": "cursor/plugins (pstack, Claude Code harness copy at harness/pstack/claude-code)",
+        "ref": "86f7cde · v0.15.51",
+        "license": "MIT"
+      },
+      "installed": "2026-12-10",
+      "summary": "Lauren Tan's (poteto) rigorous-engineering workflow from Cursor. /pstack:poteto-mode routes a task to one of 22 playbooks (bug fix, perf, refactor, feature, investigation, hillclimb, forensics, PR landing) and pulls in 31 principle-* skills, review panels (interrogate, arena, swarm), blast-radius, unslop, ketchup catch-ups and verification-skill generators. Every skill except setup-pstack is disable-model-invocation, so you start it by typing it.",
+      "idleTokens": 200,
+      "spend": {
+        "tier": "medium",
+        "idle": "~200 tokens per session (setup-pstack description + 2 agent descriptions).",
+        "perUse": "poteto-mode ~2.9k tokens plus one playbook (~0.5-4k) and the principles it opens; multi-agent playbooks (arena, swarm, interrogate) spawn several Opus subagents."
+      },
+      "bestFor": [
+        "\"/pstack:poteto-mode repro this bug first, then fix and verify\"",
+        "Perf work against a measured baseline",
+        "Refactors that must preserve behavior",
+        "/pstack:ketchup to catch up on a long session"
+      ],
+      "avoid": [
+        "Combining with superpowers process skills on the same task: both drive the whole workflow",
+        "Cursor-only steps (Automations, Bugbot, cloud agents): skipped in Claude Code"
+      ],
+      "howTo": [
+        "Once: /pstack:setup-pstack (writes ~/.claude/rules/pstack-models.md)",
+        "/pstack:poteto-help <question> when unsure which skill fits"
+      ],
+      "notes": "No hooks. On-demand scripts only: poteto-mode's watch-pr runs bun install (needs Bun) and calls gh; statechart downloads TLA+ / Lean toolchains from GitHub releases when used. Third-party marketplace: auto-update off, update with claude plugin update pstack@cursor-plugins. setup.ps1 reinstalls it.",
+      "slash": "/pstack:poteto-mode",
+      "manual": true
+    },
+    {
+      "id": "karpathy-guidelines",
+      "name": "Karpathy guidelines",
+      "invoke": "Triggers by itself when writing, reviewing or refactoring code",
+      "kind": "Plugin (1 skill)",
+      "scope": "Every project",
+      "group": "Engineering",
+      "status": "Installed",
+      "source": {
+        "repo": "forrestchang/andrej-karpathy-skills (karpathy-skills marketplace)",
+        "ref": "2c60614 · v1.0.0",
+        "license": "MIT"
+      },
+      "installed": "before 2026-12-10",
+      "summary": "Four rules distilled from Andrej Karpathy's notes on LLM coding mistakes: think before coding (surface assumptions), simplicity first, surgical changes, goal-driven execution with verifiable success criteria. github.com/karpathy itself has no skills repo; this is the community package of his guidelines.",
+      "idleTokens": 60,
+      "spend": {
+        "tier": "low",
+        "idle": "~60 tokens per session (description).",
+        "perUse": "~650 tokens."
+      },
+      "bestFor": [
+        "Any coding change where scope creep or overengineering is a risk"
+      ],
+      "avoid": [
+        "Non-code work"
+      ],
+      "howTo": [
+        "\"Refactor this function\": it loads alongside the task"
+      ],
+      "notes": "Cataloged 2026-12-10 when the owner asked for 'github.com/karpathy'; already enabled as andrej-karpathy-skills@karpathy-skills.",
+      "slash": "/andrej-karpathy-skills:karpathy-guidelines",
+      "manual": false
     }
   ]
 }
